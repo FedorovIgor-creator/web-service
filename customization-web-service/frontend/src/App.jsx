@@ -18,29 +18,11 @@ const styles = {
     marginBottom: '40px',
     borderRadius: '12px',
   },
-  logo: {
-    fontSize: '2.5rem',
-    fontWeight: 700,
-    margin: 0,
-  },
-  tagline: {
-    color: '#ffd9c9',
-    marginTop: '10px',
-    fontSize: '1.1rem',
-  },
-  section: {
-    marginBottom: '50px',
-  },
-  title: {
-    fontSize: '1.8rem',
-    marginBottom: '20px',
-    color: '#131316',
-  },
-  subtitle: {
-    color: '#5a5a62',
-    marginBottom: '20px',
-    fontSize: '1.1rem',
-  },
+  logo: { fontSize: '2.5rem', fontWeight: 700, margin: 0 },
+  tagline: { color: '#ffd9c9', marginTop: '10px', fontSize: '1.1rem' },
+  section: { marginBottom: '50px' },
+  title: { fontSize: '1.8rem', marginBottom: '20px', color: '#131316' },
+  subtitle: { color: '#5a5a62', marginBottom: '20px', fontSize: '1.1rem' },
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
@@ -51,7 +33,6 @@ const styles = {
     borderRadius: '10px',
     overflow: 'hidden',
     border: '1px solid #d7d7d1',
-    transition: 'all 0.3s',
   },
   cardRec: {
     background: '#fff',
@@ -67,15 +48,8 @@ const styles = {
     justifyContent: 'center',
     fontSize: '4rem',
   },
-  info: {
-    padding: '20px',
-  },
-  name: {
-    fontSize: '1.2rem',
-    marginBottom: '8px',
-    fontWeight: 600,
-    color: '#131316',
-  },
+  info: { padding: '20px' },
+  name: { fontSize: '1.2rem', marginBottom: '8px', fontWeight: 600 },
   category: {
     display: 'inline-block',
     padding: '4px 10px',
@@ -86,11 +60,7 @@ const styles = {
     marginBottom: '12px',
     textTransform: 'uppercase',
   },
-  price: {
-    fontSize: '1.4rem',
-    fontWeight: 700,
-    color: '#c93607',
-  },
+  price: { fontSize: '1.4rem', fontWeight: 700, color: '#c93607' },
   btn: {
     background: '#ff4a15',
     color: '#fff',
