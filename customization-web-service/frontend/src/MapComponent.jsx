@@ -1,33 +1,43 @@
 import { YMaps, Map, Placemark } from '@pbe/react-yandex-maps';
 
 export default function MapComponent({ companies }) {
-  const defaultCenter = [55.751244, 37.618423]; // Москва
+  if (!companies || companies.length === 0) {
+    return (
+      <div style={{ padding: '40px', textAlign: 'center', color: '#666' }}>
+        Компании не найдены
+      </div>
+    );
+  }
 
   return (
     <YMaps>
-      <div className="w-full h-[400px] rounded-xl overflow-hidden shadow-lg">
-        <Map 
-          defaultState={{ center: defaultCenter, zoom: 10 }} 
-          width="100%" 
-          height="100%"
-        >
-          {companies.map((company) => {
-            if (!company.location) return null;
-            const coords = company.location.split(',').map(Number);
-            return (
-              <Placemark
-                key={company.id}
-                geometry={coords}
-                properties={{
-                  balloonContentHeader: `<strong>${company.name}</strong>`,
-                  balloonContentBody: `${company.address}<br><small>${company.phone || 'Нет телефона'}</small>`,
-                }}
-                options={{ preset: 'islands#blueDotIcon' }}
-              />
-            );
-          })}
-        </Map>
-      </div>
+      <Map
+        defaultState={{ center: [55.751244, 37.618423], zoom: 10 }}
+        width="100%"
+        height="400px"
+        style={{ borderRadius: '8px' }}
+      >
+        {companies.map((company) => {
+          const coords = company.location
+            ? company.location.split(',').map(Number)
+            : [55.75, 37.62];
+          return (
+            <Placemark
+              key={company.id}
+              geometry={coords}
+              properties={{
+                balloonContentHeader: company.name,
+                balloonContentBody: `
+                  <b>Адрес:</b> ${company.address}<br/>
+                  <b>Телефон:</b> ${company.phone || 'не указан'}<br/>
+                  <b>Услуги:</b> ${company.description || 'не указаны'}
+                `,
+              }}
+              options={{ preset: 'islands#redDotIcon' }}
+            />
+          );
+        })}
+      </Map>
     </YMaps>
   );
 }
