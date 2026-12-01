@@ -1,104 +1,162 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getProducts, getCompanies, getRecommendations } from './api';
 import MapComponent from './MapComponent';
-
-const API_URL = 'http://127.0.0.1:8000/api';
+import './App.css';
 
 function App() {
   const [products, setProducts] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        // Загружаем товары
-        const productsRes = await axios.get(`${API_URL}/products/`);
-        setProducts(productsRes.data);
-
-        // Загружаем компании для карты
-        const companiesRes = await axios.get(`${API_URL}/companies/`);
-        setCompanies(companiesRes.data);
-        
-        setLoading(false);
-      } catch (error) {
-        console.error("Ошибка загрузки данных:", error);
-        setLoading(false);
-      }
-    }
-    fetchData();
+    loadData();
   }, []);
 
-  const fetchRecommendations = async () => {
+  const loadData = async () => {
     try {
-      const res = await axios.get(`${API_URL}/recommendations/`);
-      setRecommendations(res.data);
-    } catch (error) {
-      console.error("Ошибка при получении рекомендаций:", error);
+      setLoading(true);
+      const [productsData, companiesData] = await Promise.all([
+        getProducts(),
+        getCompanies(),
+      ]);
+      setProducts(productsData);
+      setCompanies(companiesData);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (loading) return <div className="p-10 text-center text-gray-500">Загрузка...</div>;
+  const loadRecommendations = async () => {
+    try {
+      const recs = await getRecommendations();
+      setRecommendations(recs);
+    } catch (err) {
+      alert('Не удалось загрузить рекомендации');
+    }
+  };
+
+  if (loading) {
+    return <div className="loading">Загрузка...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="error">
+        <h2>Ошибка: {error}</h2>
+        <p>Убедитесь, что backend запущен на http://localhost:8000</p>
+        <button onClick={loadData}>Повторить</button>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 md:p-10">
-      
-      {/* Секция Товаров */}
-      <section className="mb-12">
-        <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">
-          Каталог товаров (из вашей курсовой!)
-        </h1>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {products.map((product) => (
-            <div key={product.id} className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition border border-gray-100">
-              <h2 className="text-xl font-semibold">{product.name}</h2>
-              <p className="text-gray-500 text-sm uppercase mt-1">{product.category}</p>
-              <div className="mt-4 flex justify-between items-end">
-                <span className="text-2xl font-bold text-green-600">{product.price} ₽</span>
-              </div>
-            </div>
-          ))}
+    <div className="app">
+      <header className="header">
+        <div className="container">
+          <h1 className="logo">CustomizeHub</h1>
+          <p className="tagline">Товар → Рекомендация → Мастерская рядом</p>
         </div>
-      </section>
+      </header>
 
-      {/* Кнопка рекомендаций */}
-      <div className="text-center mb-8">
-        <button 
-          onClick={fetchRecommendations} 
-          className="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition"
-        >
-          Показать персональные рекомендации
-        </button>
-      </div>
-
-      {/* Блок рекомендаций */}
-      {recommendations.length > 0 && (
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-4 text-center text-purple-600">Рекомендации для вас:</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {recommendations.map(p => (
-              <div key={p.id} className="bg-white p-4 rounded shadow border-l-4 border-purple-500">
-                <h3 className="font-semibold">{p.name}</h3>
-                <p className="text-sm text-gray-500">{p.category}</p>
-                <p className="text-green-600 font-bold">{p.price} ₽</p>
-              </div>
-            ))}
-          </div>
+      <main className="container">
+        {/* Секция каталога */}
+        <section className="section">
+          <h2 className="section-title">Каталог товаров</h2>
+          {products.length === 0 ? (
+            <p className="empty">Товары не найдены. Добавьте их через админку Django.</p>
+          ) : (
+            <div className="products-grid">
+              {products.map((product) => (
+                <div key={product.id} className="product-card">
+                  <div className="product-image">
+                    {product.image_url ? (
+                      <img src={product.image_url} alt={product.name} />
+                    ) : (
+                      <div className="product-placeholder">📦</div>
+                    )}
+                  </div>
+                  <div className="product-info">
+                    <h3 className="product-name">{product.name}</h3>
+                    <span className="product-category">{product.category}</span>
+                    <div className="product-price">{product.price} ₽</div>
+                    {product.customization_options?.length > 0 && (
+                      <div className="customization-options">
+                        <strong>Опции:</strong>
+                        <ul>
+                          {product.customization_options.map((opt, i) => (
+                            <li key={i}>{opt}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
-      )}
 
-      {/* Секция Карты */}
-      <section>
-        <h2 className="text-2xl font-bold mb-4 text-gray-800">
-          Локальные сервисы (Компании)
-        </h2>
-        <p className="mb-4 text-gray-600">
-          Найдите мастерские рядом с вами:
-        </p>
-        <MapComponent companies={companies} />
-      </section>
+        {/* Кнопка рекомендаций */}
+        <section className="section recommendations-section">
+          <button className="recommendations-btn" onClick={loadRecommendations}>
+            ✨ Показать персональные рекомендации
+          </button>
 
+          {recommendations.length > 0 && (
+            <div className="recommendations-grid">
+              <h3 className="section-title">Рекомендовано для вас</h3>
+              {recommendations.map((product) => (
+                <div key={product.id} className="product-card recommended">
+                  <div className="product-image">
+                    {product.image_url ? (
+                      <img src={product.image_url} alt={product.name} />
+                    ) : (
+                      <div className="product-placeholder">⭐</div>
+                    )}
+                  </div>
+                  <div className="product-info">
+                    <h3 className="product-name">{product.name}</h3>
+                    <span className="product-category">{product.category}</span>
+                    <div className="product-price">{product.price} ₽</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Секция карты */}
+        <section className="section">
+          <h2 className="section-title">Локальные мастерские</h2>
+          <p className="section-subtitle">
+            Найдите ателье рядом с вами
+          </p>
+          <MapComponent companies={companies} />
+
+          {companies.length > 0 && (
+            <div className="companies-list">
+              {companies.map((company) => (
+                <div key={company.id} className="company-card">
+                  <h3>{company.name}</h3>
+                  <p>📍 {company.address}</p>
+                  <p>📞 {company.phone || 'не указан'}</p>
+                  {company.description && <p>{company.description}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer className="footer">
+        <div className="container">
+          <p>© 2026 CustomizeHub · Федоров И.К., НИ ТГУ</p>
+        </div>
+      </footer>
     </div>
   );
 }
