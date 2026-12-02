@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 
 const API = 'http://localhost:8000/api';
+const [filters, setFilters] = useState({ category: '', maxPrice: '' });
 
+const filteredProducts = products.filter(p => {
+  if (filters.category && p.category !== filters.category) return false;
+  if (filters.maxPrice && p.price > filters.maxPrice) return false;
+  return true;
+});
 const s = {
   app: { fontFamily: "'Segoe UI', Arial, sans-serif", background: '#f1f1ef', minHeight: '100vh', margin: 0 },
   header: { background: '#131316', color: '#fff', padding: '50px 30px', textAlign: 'center' },
