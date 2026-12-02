@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 
-from .models import Product, Company, User
+from .models import Product, Company, User,UserActivity 
 from .serializers import ProductSerializer, CompanySerializer
 from ml.recommender import get_recommendations
 
@@ -34,3 +34,16 @@ def recommendations(request):
     products = Product.objects.filter(id__in=recommended_ids)
     serializer = ProductSerializer(products, many=True)
     return Response(serializer.data)
+
+@api_view(['POST'])
+def track_activity(request):
+    user_id = request.data.get('user_id')
+    product_id = request.data.get('product_id')
+    action = request.data.get('action')  # 'view', 'click', 'like'
+    
+    UserActivity.objects.create(
+        user_id=user_id,
+        product_id=product_id,
+        action=action
+    )
+    return Response({'status': 'ok'})
