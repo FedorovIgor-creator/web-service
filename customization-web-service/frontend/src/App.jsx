@@ -78,6 +78,19 @@ export default function App() {
             ))}
           </div>
         </section>
+        <div style={{ marginBottom: '20px', display: 'flex', gap: '10px' }}>
+          <select onChange={e => setFilters({...filters, category: e.target.value})}>
+            <option value="">Все категории</option>
+            <option value="Обувь">Обувь</option>
+            <option value="Одежда">Одежда</option>
+            <option value="Аксессуары">Аксессуары</option>
+          </select>
+          <input 
+            type="number" 
+            placeholder="Макс. цена" 
+            onChange={e => setFilters({...filters, maxPrice: e.target.value})}
+          />
+        </div>
 
         <button style={s.btn} onClick={loadRecs}>
           ✨ Показать персональные рекомендации
@@ -100,6 +113,7 @@ export default function App() {
             </div>
           </section>
         )}
+        
 
         <section>
           <h2 style={s.title}>Локальные мастерские</h2>
