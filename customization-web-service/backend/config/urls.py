@@ -12,7 +12,7 @@ router.register(r'companies', CompanyViewSet)
 urlpatterns = [
     path('admin/', admin.site.urls),
     # Подключаем роутер по адресу /api/
-    path('api/', include(router.urls)),
+    path('api/', include('api.urls')),
     # Добавляем отдельный путь для рекомендаций
     path('api/recommendations/', recommendations, name='recommendations'),
 ]
