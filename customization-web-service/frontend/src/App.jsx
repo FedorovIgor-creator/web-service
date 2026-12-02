@@ -178,12 +178,13 @@ useEffect(() => {
     .catch(() => setLoading(false));
 }, []);
 
-  const loadRecs = async () => {
-    try {
-      const r = await fetch(`${API}/recommendations/`);
-      setRecs(await r.json());
-    } catch (e) { alert('Ошибка'); }
-  };
+const loadRecs = async () => {
+  try {
+    const r = await fetch(`${API}/recommendations/`);
+    const data = await r.json();
+    setRecs(Array.isArray(data) ? data : (data.results || []));
+  } catch (e) { alert('Ошибка'); }
+};
 
   const toggleFilter = (tag) => {
     setActiveFilters(prev => 
