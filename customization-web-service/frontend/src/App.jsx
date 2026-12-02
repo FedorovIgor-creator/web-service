@@ -45,7 +45,19 @@ export default function App() {
       .then(([p, c]) => { setProducts(p); setCompanies(c); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);
-
+  
+  const trackActivity = async (productId, action) => {
+    await fetch('http://localhost:8000/api/track-activity/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: 1, // пока захардкожено
+        product_id: productId,
+        action: action
+      })
+    });
+  };
+  
   const loadRecs = async () => {
     try {
       const r = await fetch(`${API}/recommendations/`);
