@@ -1,0 +1,24 @@
+[
+  {
+    "model": "api.company",
+    "pk": 1,
+    "fields": {
+      "name": "Ателье «Линия»",
+      "address": "Москва, ул. Мастерская, 14",
+      "location": "55.751244,37.618423",
+      "phone": "+79991234567",
+      "description": "Вышивка, подгиб, замена подкладки"
+    }
+  },
+  {
+    "model": "api.product",
+    "pk": 1,
+    "fields": {
+      "name": "Кроссовки Nike",
+      "category": "Обувь",
+      "price": "5000.00",
+      "company": 1,
+      "customization_options": ["перекрас подошвы", "вышивка на язычке"]
+    }
+  }
+]
