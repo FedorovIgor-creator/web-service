@@ -164,16 +164,19 @@ export default function App() {
   const [role, setRole] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  useEffect(() => {
-    Promise.all([
-      fetch(`${API}/products/`).then(r => r.json()).catch(() => []),
-      fetch(`${API}/companies/`).then(r => r.json()).catch(() => []),
-    ]).then(([p, c]) => {
-      setProducts(p);
-      setCompanies(c);
+useEffect(() => {
+  Promise.all([
+    fetch(`${API}/products/`).then(r => r.json()),
+    fetch(`${API}/companies/`).then(r => r.json()),
+  ])
+    .then(([p, c]) => {
+      // Если API возвращает пагинированный ответ — берём .results
+      setProducts(Array.isArray(p) ? p : (p.results || []));
+      setCompanies(Array.isArray(c) ? c : (c.results || []));
       setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
+    })
+    .catch(() => setLoading(false));
+}, []);
 
   const loadRecs = async () => {
     try {
