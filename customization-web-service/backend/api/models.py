@@ -59,8 +59,6 @@ class UserActivity(models.Model):
     class Meta:
         db_table = 'user_activities'
         ordering = ['-created_at']
-        verbose_name = 'Активность пользователя'
-        verbose_name_plural = 'Активности пользователей'
 
     def __str__(self):
         return f'{self.user.username} - {self.action} - {self.product.name}'
