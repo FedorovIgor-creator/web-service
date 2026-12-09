@@ -18,6 +18,9 @@ class CollaborativeRecommender:
         self.user_item_matrix = activities_data.pivot_table(
             index='user_id', columns='product_id', values='weight', aggfunc='sum', fill_value=0
         )
+        # число компонент не может превышать размеры матрицы (малые выборки)
+        k = max(1, min(self.n_components, min(self.user_item_matrix.shape) - 1))
+        self.svd = TruncatedSVD(n_components=k, random_state=42)
         self.user_factors = self.svd.fit_transform(self.user_item_matrix)
         self.user_similarity = cosine_similarity(self.user_factors)
         return self.user_item_matrix.shape
