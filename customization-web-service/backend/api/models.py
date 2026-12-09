@@ -4,6 +4,8 @@ from django.contrib.auth.models import AbstractUser
 
 class User(AbstractUser):
     preferences = models.JSONField(default=dict, blank=True)
+    lat = models.FloatField(null=True, blank=True, help_text='Широта (геопозиция пользователя)')
+    lng = models.FloatField(null=True, blank=True, help_text='Долгота (геопозиция пользователя)')
 
     class Meta:
         db_table = 'users'
