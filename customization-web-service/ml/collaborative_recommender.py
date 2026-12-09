@@ -22,6 +22,19 @@ class CollaborativeRecommender:
         self.user_similarity = cosine_similarity(self.user_factors)
         return self.user_item_matrix.shape
     
+    def score_all(self, user_id, n_neighbors=10):
+        """Оценки всех товаров матрицы для пользователя (словарь product_id -> score).
+        Для неизвестного пользователя (холодный старт) возвращает пустой словарь."""
+        if user_id not in self.user_item_matrix.index:
+            return {}
+        user_idx = self.user_item_matrix.index.get_loc(user_id)
+        sims = self.user_similarity[user_idx].copy()
+        sims[user_idx] = -1
+        top = np.argsort(sims)[::-1][:n_neighbors]
+        weights = np.clip(sims[top], 0, None)
+        scores = (self.user_item_matrix.values[top] * weights[:, None]).sum(axis=0)
+        return dict(zip(self.user_item_matrix.columns, scores))
+
     def recommend(self, user_id, top_n=5, exclude_viewed=True):
         if user_id not in self.user_item_matrix.index:
             return []

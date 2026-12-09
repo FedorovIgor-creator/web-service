@@ -20,6 +20,8 @@ django.setup()
 from api.models import Product, UserActivity, Company
 from ml.content_recommender import ContentRecommender
 from ml.collaborative_recommender import CollaborativeRecommender
+from ml.hybrid_recommender import HybridRecommender
+from ml.geo import parse_location
 
 
 def load_products_data():
@@ -117,6 +119,15 @@ def main():
     save_models(content_rec, collab_rec)
     
     print()
+    # Гибридная модель с геокомпонентой — именно её использует API
+    print("🧩 Обучаем HybridRecommender (контент + коллаборативная + гео)...")
+    companies = {c.id: parse_location(c.location) for c in Company.objects.all()}
+    prod_coords = {p['id']: companies[p['company_id']] for p in products_data}
+    hybrid = HybridRecommender()
+    hybrid.train(products_data, activities_df, prod_coords)
+    joblib.dump(hybrid, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'hybrid.pkl'))
+    print("   ml/models/hybrid.pkl сохранён")
+
     print("🎉 Обучение завершено!")
     print()
     print("Тестирование:")
